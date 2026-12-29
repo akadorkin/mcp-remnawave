@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .test-dist/
+__pycache__/
+*.py[cod]
 
 .env
 .env.local

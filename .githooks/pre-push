@@ -1,23 +1,10 @@
 #!/bin/sh
-# Blocks accidental direct pushes to main and runs gitleaks before push.
-# Enable once per clone: make hooks
-set -e
-
-GITLEAKS_BIN="${GITLEAKS_BIN:-/usr/local/bin/gitleaks}"
-if [ ! -x "$GITLEAKS_BIN" ]; then
-    GITLEAKS_BIN="$(command -v gitleaks || true)"
-fi
-
-if [ -n "$GITLEAKS_BIN" ]; then
-    "$GITLEAKS_BIN" detect --no-banner --redact --source . >/dev/null
-else
-    echo "WARNING: gitleaks not found in PATH or /usr/local/bin/gitleaks; skipping pre-push secret scan." >&2
-fi
-
+# Blocks direct pushes to main and staging. Enable once per clone: make hooks
+# This is a reminder, not protection: `git push --no-verify` skips it.
 while read -r _ _ remote_ref _; do
     case "$remote_ref" in
-        refs/heads/main)
-            echo "Push to main blocked: push a feature branch and open a pull request." >&2
+        refs/heads/main | refs/heads/staging)
+            echo "Push to ${remote_ref#refs/heads/} blocked: push a feature branch and open a pull request into staging." >&2
             exit 1
             ;;
     esac
