@@ -3,9 +3,12 @@ name: CI and Release
 on:
   pull_request:
     branches:
+      - staging
       - main
+      - "release/**"
   push:
     branches:
+      - staging
       - main
 
 permissions:
@@ -36,6 +39,9 @@ jobs:
 
       - name: Run security and unit tests
         run: npm test
+
+      - name: Run Python tooling unit tests
+        run: python3 -m unittest discover -s tests -v
 
       - name: Audit production dependencies (critical gate)
         run: npm audit --omit=dev --audit-level=critical
