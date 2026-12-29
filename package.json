@@ -10,6 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && tsup",
+    "test": "tsc --outDir .test-dist --declaration false && node --test tests/*.test.mjs",
     "dev": "tsup --watch",
     "start": "node dist/index.js",
     "docs:tools": "node scripts/gen-tools-doc.mjs"

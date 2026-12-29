@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { Any, Host, Profile, Squad, Template } from '../core/fleet.js';
 import { applyParams, Ctx, journaled, PlanTarget, runPlan } from '../core/plan.js';
+import { assertSafeApiPath } from '../core/validate.js';
 import { run } from './helpers.js';
 import { hostView } from './hosts.js';
 import { profileTarget } from './inbounds.js';
@@ -163,9 +164,10 @@ export function registerMaintenanceTools(server: McpServer, ctx: Ctx) {
         },
         ({ method, path, query, body }) =>
             run(async () => {
-                if (method === 'GET') return client.request('GET', path, undefined, query);
-                const { result } = await journaled(ctx, 'api_request', `${method} ${path}`, body === undefined ? 'no body' : JSON.stringify(body).slice(0, 200), () =>
-                    client.request(method, path, body, query),
+                const safePath = assertSafeApiPath(path);
+                if (method === 'GET') return client.request('GET', safePath, undefined, query);
+                const { result } = await journaled(ctx, 'api_request', `${method} ${safePath}`, body === undefined ? 'no body' : JSON.stringify(body).slice(0, 200), () =>
+                    client.request(method, safePath, body, query),
                 );
                 return result;
             }),

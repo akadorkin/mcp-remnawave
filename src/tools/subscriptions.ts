@@ -4,6 +4,7 @@ import { Any, FleetIndex, InjectEntry, injectEntries, routingIssues, Template, T
 import { allPools } from '../core/hostops.js';
 import { applyOps, resolve } from '../core/jsonedit.js';
 import { applyParams, Ctx, journaled, PlanTarget, runPlan } from '../core/plan.js';
+import { xraySafetyBlockers } from '../core/validate.js';
 import { xraySummary } from '../core/views.js';
 import { run } from './helpers.js';
 import { OPS_HELP, opSchema, toOps } from './inbounds.js';
@@ -55,7 +56,7 @@ function poolsOf(idx: FleetIndex, t: Template, doc: Any) {
 /** Build a plan target for a template edit, with injector validation and pool/routing checks. */
 export function templateTarget(ctx: Ctx, idx: FleetIndex, t: Template, after: Any, recipients: number, extra?: Partial<PlanTarget>): PlanTarget {
     const before = tplDoc(t);
-    const blockers = injectorProblems(after);
+    const blockers = [...injectorProblems(after), ...(t.templateType === 'XRAY_JSON' ? xraySafetyBlockers(after, 'sub-template') : [])];
     const warnings: string[] = [];
     if (t.templateType === 'XRAY_JSON' && t.templateJson) {
         const tb = { ...t, templateJson: before };

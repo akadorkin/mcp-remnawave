@@ -70,7 +70,12 @@ export class Output {
     }
 
     error(e: unknown): ToolResponse {
-        const message = e instanceof Error ? e.message : String(e);
+        let message = e instanceof Error ? e.message : String(e);
+        for (const secret of [this.config.apiToken, this.config.apiKey, this.config.cfAccessClientSecret]) {
+            if (secret && secret.length >= 6) {
+                message = message.split(secret).join(REDACTED);
+            }
+        }
         return { content: [{ type: 'text', text: `Error: ${message}` }], isError: true };
     }
 

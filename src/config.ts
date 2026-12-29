@@ -24,7 +24,27 @@ export interface Config {
     probeShortUuid?: string;
 }
 
-const DEFAULT_REDACT = ['privateKey', 'mldsa65Seed'];
+const DEFAULT_REDACT = [
+    'privateKey',
+    'mldsa65Seed',
+    'secretKey',
+    'preSharedKey',
+    'decryption',
+    'password',
+    'pass',
+    'token',
+    'apiToken',
+    'apiKey',
+    'secret',
+    'clientSecret',
+    'webhookSecret',
+    'jwtSecret',
+    'encryptionKey',
+    'authSecret',
+    'trojanPassword',
+    'ssPassword',
+    'cookieSecret',
+];
 
 export function loadConfig(): Config {
     const env = process.env;
