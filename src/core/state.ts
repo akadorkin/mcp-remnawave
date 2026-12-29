@@ -58,6 +58,21 @@ export function pruneScratch(stateDir: string, keepDays: number): number {
  * so any change made through this server can be looked up and rolled back
  * without digging in the panel's own pg dumps.
  */
+export function resolveConfinedPath(baseDir: string, inputPath: string): string {
+    if (!inputPath || inputPath.includes('\0')) {
+        throw new Error('Invalid file path');
+    }
+    const baseResolved = path.resolve(baseDir);
+    const baseReal = fs.existsSync(baseResolved) ? fs.realpathSync(baseResolved) : baseResolved;
+    const candidate = path.isAbsolute(inputPath) ? path.resolve(inputPath) : path.resolve(baseReal, inputPath);
+    const targetReal = fs.existsSync(candidate) ? fs.realpathSync(candidate) : candidate;
+    const rel = path.relative(baseReal, targetReal);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+        throw new Error(`Refused to access path outside confined directory (${baseReal})`);
+    }
+    return targetReal;
+}
+
 export class StateStore {
     readonly backupDir: string;
     readonly journalFile: string;
@@ -79,7 +94,7 @@ export class StateStore {
     }
 
     readBackup(file: string): BackupRecord {
-        const abs = path.isAbsolute(file) ? file : path.join(this.backupDir, file);
+        const abs = resolveConfinedPath(this.backupDir, file);
         const rec = JSON.parse(fs.readFileSync(abs, 'utf8')) as BackupRecord;
         if (!rec || !rec.kind || !rec.uuid || rec.data === undefined) throw new Error(`${abs} is not a backup made by this server`);
         return rec;

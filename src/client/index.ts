@@ -1,5 +1,6 @@
 import { REST_API } from '@remnawave/backend-contract';
 import { Config } from '../config.js';
+import { encodePathSegment } from '../core/validate.js';
 
 type Params = Record<string, unknown>;
 type Query = Record<string, unknown> | undefined;
@@ -197,10 +198,10 @@ export class RemnawaveClient {
         return this.get(REST_API.USERS.GET_BY_ID(String(id)));
     }
     getUserByUsername(username: string) {
-        return this.get(REST_API.USERS.GET_BY.USERNAME(username));
+        return this.get(REST_API.USERS.GET_BY.USERNAME(encodePathSegment(username, 'username')));
     }
     getUserByShortUuid(shortUuid: string) {
-        return this.get(REST_API.USERS.GET_BY.SHORT_UUID(shortUuid));
+        return this.get(REST_API.USERS.GET_BY.SHORT_UUID(encodePathSegment(shortUuid, 'shortUuid')));
     }
     getUserTags() {
         return this.get(REST_API.USERS.TAGS.GET);
@@ -401,13 +402,13 @@ export class RemnawaveClient {
         return this.get(REST_API.SUBSCRIPTIONS.GET_BY.ID(String(userId)));
     }
     getSubscriptionByUsername(username: string) {
-        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.USERNAME(username));
+        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.USERNAME(encodePathSegment(username, 'username')));
     }
     getSubscriptionByShortUuid(shortUuid: string) {
-        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.SHORT_UUID(shortUuid));
+        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.SHORT_UUID(encodePathSegment(shortUuid, 'shortUuid')));
     }
     getSubscriptionByShortUuidRaw(shortUuid: string, withDisabledHosts?: boolean) {
-        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.SHORT_UUID_RAW(shortUuid), {
+        return this.get(REST_API.SUBSCRIPTIONS.GET_BY.SHORT_UUID_RAW(encodePathSegment(shortUuid, 'shortUuid')), {
             withDisabledHosts: withDisabledHosts === undefined ? undefined : String(withDisabledHosts),
         });
     }
@@ -415,7 +416,7 @@ export class RemnawaveClient {
         return this.get(REST_API.SUBSCRIPTIONS.GET_CONNECTION_KEYS_BY_USER_ID(String(userId)));
     }
     getSubscriptionInfo(shortUuid: string) {
-        return this.get(REST_API.SUBSCRIPTION.GET_INFO(shortUuid));
+        return this.get(REST_API.SUBSCRIPTION.GET_INFO(encodePathSegment(shortUuid, 'shortUuid')));
     }
     getSubscriptionRequestHistory(query: Params = {}) {
         return this.get(REST_API.SUBSCRIPTION_REQUEST_HISTORY.GET, query);

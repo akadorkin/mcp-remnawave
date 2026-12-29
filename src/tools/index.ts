@@ -44,7 +44,7 @@ export function registerAllTools(server: McpServer, ctx: Ctx) {
     registerHwidTools(server, client, readonly);
     registerConnectionTools(server, client, readonly);
     registerApiTokenTools(server, client, readonly);
-    registerKeygenTools(server, client);
+    registerKeygenTools(server, client, readonly);
     registerInfraBillingTools(server, client, readonly);
     registerSnippetTools(server, client, readonly);
     registerSettingsTools(server, client, readonly);

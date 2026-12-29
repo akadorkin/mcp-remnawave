@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Any, FleetIndex, Profile } from '../core/fleet.js';
 import { applyOps, Op, resolve } from '../core/jsonedit.js';
 import { applyParams, Ctx, journaled, PlanTarget, runPlan } from '../core/plan.js';
+import { xraySafetyBlockers } from '../core/validate.js';
 import { inboundRow, profileRow, xraySummary } from '../core/views.js';
 import { run } from './helpers.js';
 
@@ -76,6 +77,7 @@ export function profileChecks(idx: FleetIndex, prof: Profile, before: Any, after
     const dup = at.filter((t, i) => at.indexOf(t) !== i);
     if (dup.length) blockers.push(`duplicate inbound tags: ${[...new Set(dup)].join(', ')}`);
     if (at.some((t) => !t)) blockers.push('an inbound has no tag');
+    blockers.push(...xraySafetyBlockers(after, 'config-profile'));
     const removed = bt.filter((t) => !at.includes(t));
     for (const t of removed) {
         const ib = prof.inbounds.find((i) => i.tag === t);

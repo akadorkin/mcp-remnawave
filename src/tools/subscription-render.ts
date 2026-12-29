@@ -6,6 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { Any } from '../core/fleet.js';
 import { Ctx } from '../core/plan.js';
+import { resolveConfinedPath } from '../core/state.js';
 import { run } from './helpers.js';
 
 /** Real client User-Agents: the panel picks the format (and the template) by UA. */
@@ -168,7 +169,8 @@ export function registerSubscriptionRenderTools(server: McpServer, ctx: Ctx) {
 
                 let comparison: Any | undefined;
                 if (compareTo) {
-                    const prev = JSON.parse(fs.readFileSync(compareTo, 'utf8')) as typeof snapshot;
+                    const safeCompareTo = resolveConfinedPath(dir, compareTo);
+                    const prev = JSON.parse(fs.readFileSync(safeCompareTo, 'utf8')) as typeof snapshot;
                     comparison = {};
                     for (const r of rendered) {
                         const p = prev.clients[r.client];
@@ -180,7 +182,8 @@ export function registerSubscriptionRenderTools(server: McpServer, ctx: Ctx) {
                             comparison[r.client] = 'identical';
                             continue;
                         }
-                        const before = p.file && fs.existsSync(p.file) ? fs.readFileSync(p.file, 'utf8') : '';
+                        const safePrevFile = p.file ? resolveConfinedPath(dir, p.file) : '';
+                        const before = safePrevFile && fs.existsSync(safePrevFile) ? fs.readFileSync(safePrevFile, 'utf8') : '';
                         const a = perConfigHashes(before);
                         const b = perConfigHashes(r.body);
                         if (a && b) {
