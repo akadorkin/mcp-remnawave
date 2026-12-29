@@ -21,7 +21,10 @@ Thumbs.db
 *.swo
 *~
 
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/mcp-change
 test-tools.mjs
 # local wrapper (personal env file)
 run.sh
